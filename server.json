@@ -1,0 +1,88 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "br.com.proxybox/proxybox-mcp",
+  "title": "ProxyBox",
+  "description": "ProxyBox for AI agents: proxies, virtual numbers, SMS and WhatsApp (Brazil and Spain).",
+  "version": "0.9.2",
+  "websiteUrl": "https://proxybox.com.br/docs/usar-proxybox-no-claude-cursor-mcp",
+  "repository": {
+    "url": "https://github.com/proxyboxmcp/proxybox-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://proxybox.com.br/img/favicon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    },
+    {
+      "src": "https://proxybox.com.br/img/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@proxybox/mcp",
+      "version": "0.9.2",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PROXYBOX_TOKEN",
+          "description": "ProxyBox API key (panel > API keys). A read-only key hides the write tools. Without any key the server starts with help only.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "pb_..."
+        },
+        {
+          "name": "PROXYBOX_SITE",
+          "description": "br = proxybox.com.br (Portuguese, BRL, pays from wallet). es = proxybox.es (Spanish, USD, checkout link for proxies).",
+          "isRequired": false,
+          "format": "string",
+          "default": "br",
+          "choices": [
+            "br",
+            "es"
+          ]
+        },
+        {
+          "name": "PROXYBOX_LIMITE_GASTO",
+          "description": "Spending cap for purchases and renewals in this session (BRL on br, USD on es). 0 (default) = quote only.",
+          "isRequired": false,
+          "format": "number",
+          "default": "0"
+        },
+        {
+          "name": "PROXYBOX_WHATSAPP_KEY",
+          "description": "Key of one WhatsApp instance (pbwa_...), only for the whatsapp_* tools.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "pbwa_..."
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "br.com.proxybox": {
+        "description_pt": "ProxyBox no seu agente de IA: proxies, Número Virtual, SMS e WhatsApp, com limite de gasto e confirmação.",
+        "description_es": "ProxyBox en tu agente de IA: proxies, Número Virtual, SMS y WhatsApp, con límite de gasto y confirmación.",
+        "docs_pt": "https://proxybox.com.br/docs/usar-proxybox-no-claude-cursor-mcp",
+        "docs_es": "https://proxybox.es/docs/usar-proxybox-en-claude-cursor-mcp",
+        "playwright_pt": "https://proxybox.com.br/docs/playwright-mcp-com-proxy",
+        "playwright_es": "https://proxybox.es/docs/playwright-mcp-con-proxy"
+      }
+    }
+  }
+}
