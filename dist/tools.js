@@ -220,9 +220,15 @@ export function registerTools(server, ctx) {
     waAccount?.read();
     // Revenda (0.9.0): só aparece para chave de conta de revenda aprovada com a API de revenda ligada (conferido em diagnoseKey).
     const reseller = site === 'br' && ctx.keyInfo?.reseller === true
-        ? registerResellerTools({ server, api, ok, fail, explain, registered, READ, WRITE, MONEY, brl, left, limit: () => ctx.spendLimitBrl, charged, pending: state.pending, idempotencyKey, lock, spendGate: (total, confirmar, again) => spendGate(total, confirmar, again), addSpent: addSpentBrl, unSpend: unSpendBrl, msg: t.msg })
+        ? registerResellerTools({ v2: ctx.keyInfo?.resellerV2 === true, server, api, ok, fail, explain, registered, READ, WRITE, MONEY, brl, left, limit: () => ctx.spendLimitBrl, charged, pending: state.pending, idempotencyKey, lock, spendGate: (total, confirmar, again) => spendGate(total, confirmar, again), addSpent: addSpentBrl, unSpend: unSpendBrl, msg: t.msg })
         : null;
     reseller?.read();
+    // 0.10.0: catálogo, serviços por cliente, pedidos e marca (consulta), só com o catálogo liberado na conta.
+    if (ctx.keyInfo?.resellerCatalog === true)
+        reseller?.readCatalog();
+    // 0.10.1: consultas da API de revenda de 16/12/2026 (renovar/trocar plano, números, WhatsApp do cliente, IA própria, avisos).
+    if (ctx.keyInfo?.resellerV2 === true)
+        reseller?.readV2({ catalog: ctx.keyInfo?.resellerCatalog === true, agents: ctx.keyInfo?.resellerAgents !== false });
     // Chave (situação) e ferramentas em lote / acesso pelo proxy.
     registerKeyTools({ server, api, ok, explain, registered, READ, site, version: ctx.version ?? '', info: ctx.keyInfo ?? { write: ctx.canWrite, sandbox: false }, getSpent: () => state.spent, limit: ctx.spendLimitBrl });
     const batch = registerBatchTools({ server, api, ok, fail, explain, registered, READ, WRITE, site, fetchHooks: ctx.fetchHooks, state });
@@ -349,6 +355,10 @@ export function registerTools(server, ctx) {
     sms?.write();
     waAccount?.write();
     reseller?.write();
+    if (ctx.keyInfo?.resellerCatalog === true)
+        reseller?.writeCatalog();
+    if (ctx.keyInfo?.resellerV2 === true)
+        reseller?.writeV2({ catalog: ctx.keyInfo?.resellerCatalog === true, agents: ctx.keyInfo?.resellerAgents !== false });
     batch.write();
     return registered;
     /** Devolve a frase de bloqueio, ou null quando pode cobrar. */

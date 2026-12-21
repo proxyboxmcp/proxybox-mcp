@@ -75,6 +75,10 @@ export function registerKeyTools(h) {
             // Revenda (0.9.0): a conferência já foi feita ao abrir a sessão; só mostra o que foi achado.
             if (info.reseller && site === 'br')
                 produtos.push({ produto: 'Revenda (clientes, Agentes de IA, proxies entregues, consumo e extrato)', liberado: true });
+            if (info.resellerCatalog && site === 'br')
+                produtos.push({ produto: 'Revenda: catálogo de serviços, pedidos dos clientes, marca e números virtuais', liberado: true });
+            if (info.resellerV2 && site === 'br')
+                produtos.push({ produto: 'Revenda: renovar e trocar plano dos Agentes, WhatsApp do cliente, avisos (webhook)', liberado: true });
             const spent = getSpent();
             const avisos = [];
             if (info.sandbox)

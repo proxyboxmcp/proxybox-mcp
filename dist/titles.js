@@ -26,6 +26,13 @@ const PT = {
     revenda_ativar_agentes: 'Revenda: ativar Agentes de IA', revenda_acao_agentes: 'Revenda: gerir Agentes de IA do cliente', revenda_renovacao_agentes: 'Revenda: renovação automática dos Agentes',
     revenda_recarregar_ia: 'Revenda: recarregar a IA do cliente',
     revenda_proxies: 'Revenda: proxies que posso entregar', revenda_entregas: 'Revenda: entregas de proxy', revenda_entregar_proxy: 'Revenda: entregar proxy a um cliente', revenda_editar_entrega: 'Revenda: editar entrega de proxy',
+    revenda_catalogo: 'Revenda: catálogo de serviços', revenda_salvar_catalogo: 'Revenda: ligar, desligar e dar preço a um serviço', revenda_servicos_cliente: 'Revenda: serviços de um cliente',
+    revenda_definir_servicos_cliente: 'Revenda: ligar e desligar serviços de um cliente', revenda_pedidos: 'Revenda: pedidos dos clientes', revenda_responder_pedido: 'Revenda: aprovar ou recusar um pedido',
+    revenda_marca: 'Revenda: ver a marca', revenda_alterar_marca: 'Revenda: mudar a marca',
+    revenda_simular_renovacao: 'Revenda: simular renovar Agentes agora', revenda_renovar_agentes_agora: 'Revenda: renovar Agentes agora (cobra)', revenda_simular_troca_plano: 'Revenda: simular troca de plano dos Agentes', revenda_trocar_plano_agentes: 'Revenda: trocar o plano dos Agentes',
+    revenda_whatsapp_cliente: 'Revenda: WhatsApp do cliente', revenda_ia_propria: 'Revenda: a minha IA própria', revenda_numeros: 'Revenda: números virtuais', revenda_entregar_numero: 'Revenda: entregar número a um cliente', revenda_retirar_numero: 'Revenda: retirar número do cliente',
+    revenda_avisos_ver: 'Revenda: ver os avisos (webhook)', revenda_avisos_salvar: 'Revenda: salvar o endereço dos avisos', revenda_avisos_apagar: 'Revenda: apagar o endereço dos avisos', revenda_avisos_testar: 'Revenda: testar os avisos',
+    revenda_avisos_trocar_segredo: 'Revenda: trocar o segredo dos avisos', revenda_avisos_grupos: 'Revenda: ligar e desligar grupos de avisos', revenda_avisos_envios: 'Revenda: envios dos avisos', revenda_avisos_reenviar: 'Revenda: reenviar um aviso',
     revenda_retirar_entrega: 'Revenda: retirar proxy do cliente', revenda_preco_agentes: 'Revenda: preço que cobro pelos Agentes', revenda_consumo: 'Revenda: consumo e margem do mês', revenda_vencimentos: 'Revenda: o que vence e se a carteira cobre',
 };
 const ES = {

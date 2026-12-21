@@ -26,6 +26,8 @@ export class ProxyBoxApi {
     fetchImpl;
     /** true quando a última resposta veio de uma chave de teste (sandbox): a escrita é só simulação. As ferramentas zeram antes de cada chamada. */
     sandbox = false;
+    /** Cabeçalhos da última resposta recebida (0.10.1: Idempotent-Replayed, X-Invites-*). Leia logo depois da chamada: outra chamada troca o valor. */
+    lastHeaders = null;
     constructor(opts) {
         this.opts = opts;
         this.fetchImpl = opts.fetchImpl ?? fetch;
@@ -50,8 +52,13 @@ export class ProxyBoxApi {
     patch(path, body) {
         return this.request('PATCH', path, { body });
     }
-    delete(path) {
-        return this.request('DELETE', path, {});
+    /** query: usada na confirmação das ações que tiram algo (?confirm=true), 0.10.1. */
+    delete(path, query) {
+        return this.request('DELETE', path, { query });
+    }
+    /** Valor de um cabeçalho da última resposta (minúsculas), ou null. */
+    header(name) {
+        return this.lastHeaders?.get(name.toLowerCase()) ?? null;
     }
     async request(method, path, opts) {
         const tries = opts.retry ? 3 : 1;
@@ -68,6 +75,7 @@ export class ProxyBoxApi {
         }
     }
     async once(method, path, { query, body, headers, timeoutMs }) {
+        this.lastHeaders = null;
         const url = new URL(`${this.baseUrl}/api/v1${path}`);
         for (const [k, v] of Object.entries(query ?? {})) {
             if (v === undefined || v === null || v === '')
@@ -111,6 +119,7 @@ export class ProxyBoxApi {
         finally {
             clearTimeout(timer);
         }
+        this.lastHeaders = res.headers;
         let json = null;
         try {
             json = text ? JSON.parse(text) : null;
