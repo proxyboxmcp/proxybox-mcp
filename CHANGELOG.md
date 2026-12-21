@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.10.1 — 16/12/2026
+
+O MCP passa a cobrir **todas as rotas da API de revenda** (as 44 operações do OpenAPI 1.2.0 de 16/12/2026) e ganha as travas de segurança da revisão da revenda. **Mudanças que NÃO são só acréscimo** (decisões do dono, todas em nome de segurança): a ferramenta `revenda_link_de_entrada` saiu e `pausar` (cliente e Agentes) passou a pedir `confirmar=true`. Nada mais foi removido: todos os parâmetros e valores aceitos antes continuam aceitos (conferido por `test/compat.mjs` e `test/compat-revenda.mjs`). Testes novos em `test/v101.mjs`.
+
+### O que saiu
+- **`revenda_link_de_entrada`** (decisão do dono, 16/12/2026): o link de entrada do cliente foi desligado na API (responde 403 `login_link_disabled`) e não consta mais da documentação pública. O caminho para ver o painel de um cliente é o "Ver como" (somente leitura, com motivo) no painel. O texto das instruções, do README e da ajuda foi atualizado.
+
+### 17 ferramentas novas de revenda (44 `revenda_*` no total com o catálogo liberado)
+Só aparecem para chave de conta de revenda **quando o site já está com a API nova** (o MCP confere `limits` em `GET /reseller`); com a API anterior continuam as 27 de sempre, então o MCP pode ser atualizado antes do site. As de consulta valem também para chave só de leitura.
+- **Renovar agora e trocar de plano dos Agentes** (só se `features.agents` estiver ligado): `revenda_simular_renovacao` e `revenda_simular_troca_plano` (consulta: valor, saldo da carteira, se cobre, vencimento; nada é cobrado) e `revenda_renovar_agentes_agora` e `revenda_trocar_plano_agentes` (**gastam da carteira do revendedor**: a simulação vem antes, só cobram com `confirmar=true` depois de o usuário aprovar, dentro do limite de gasto, com `Idempotency-Key` sempre e `chave_repeticao` opcional). Renovar nunca cobra o mesmo ciclo duas vezes; subir de plano cobra só a diferença dos dias que faltam; descer não cobra, mas também pede `confirmar=true`. Tratam `too_early`, `cancel_pending`, `agents_suspended`, `renew_first`, `insufficient_balance`.
+- **Números virtuais** (só com o catálogo): `revenda_numeros` (`GET /numbers`, ou `GET /clients/{id}/numbers` com `cliente_id`), `revenda_entregar_numero` (`confirmar=true`; não cobra; o cliente recebe e-mail com a marca) e `revenda_retirar_numero` (`confirmar=true`, manda `confirm=true`; o número continua do revendedor).
+- **WhatsApp do cliente e IA própria**: `revenda_whatsapp_cliente` (estado sem QR; avisa quando o WhatsApp caiu) e `revenda_ia_propria` (só leitura).
+- **Avisos (webhook) da revenda**: `revenda_avisos_ver`, `revenda_avisos_salvar` (o **segredo aparece uma única vez**, nunca é repetido nem guardado, e não há repetição automática), `revenda_avisos_apagar`, `revenda_avisos_testar`, `revenda_avisos_trocar_segredo` (o novo aparece uma vez), `revenda_avisos_grupos`, `revenda_avisos_envios` e `revenda_avisos_reenviar`. Salvar, apagar, trocar o segredo e mexer nos grupos pedem `confirmar=true`. Para a revenda, usar estas e não `numero_virtual_webhook_*` (é o mesmo endereço, mas aqui há grupos e a lista de envios).
+- Modelo de pedido novo `renovar_ou_trocar_plano` (simula e só com o OK do usuário cobra).
+
+### Segurança das ferramentas que gastam ou param algo
+- **`confirmar=true` explícito e `confirm=true` enviado à API** em: pausar e remover cliente (`revenda_acao_cliente`), pausar e cancelar Agentes (`revenda_acao_agentes`), retirar proxy (`revenda_retirar_entrega`) e retirar número. **Pausar não pedia confirmação na 0.10.0 e passa a pedir** (pausar o cliente para os Agentes na hora). O texto de **remover** agora diz a verdade: tira os acessos entregues na hora; os Agentes seguem até o fim do ciclo já pago, sem renovar e sem devolução.
+- **Simulação antes de gastar**: `revenda_ativar_agentes` e `revenda_recarregar_ia` agora mostram também o saldo da carteira e se cobre quando ainda não foram confirmadas. As descrições orientam o modelo a mostrar a simulação e pedir a aprovação do usuário.
+- **O resultado vem da própria resposta da API** (`amount_brl`, `pack_brl`, `wallet_balance_brl`, `ia_balance_brl`, `replayed`, cabeçalho `Idempotent-Replayed`): com a API nova o MCP não lê mais a carteira antes e depois; o limite de gasto conta exatamente o que a API cobrou e uma repetição devolvida pela API nunca conta de novo. Com a API anterior segue o caminho da 0.9.x.
+- **Recarga de IA pendente (HTTP 202 `status: pending`)**: o valor saiu da carteira mas o painel de Agentes ainda não confirmou. O MCP conta como gasto e diz **"NÃO repita"**: o crédito entra sozinho (aviso `reseller.ia.topup`) ou o valor volta para a carteira em até 24 horas. Também tratados: 409 `no_account`, 502 `not_confirmed` (o valor voltou), 503 `unavailable`.
+- **`revenda_responder_pedido`**: aprovar não entrega nada. Quando a API responde `delivery_required`, o texto avisa que falta o passo seguinte e o dado traz `entrega_pendente` e `proximo_passo` (`revenda_entregar_numero`, `revenda_entregar_proxy` ou `revenda_ativar_agentes`).
+- **`revenda_convidar_cliente`**: mostra `email_sent` (se o e-mail NÃO saiu, diz como reenviar), os convites restantes (`X-Invites-Remaining`) e trata 409 `already_client`/`client_limit`/`brand_required`/`brand_suspended` e 429 `rate_limited`/`resend_cooldown` com o tempo de espera.
+- **Erros em português**: os 48 códigos de erro do contrato (`info.x-errors` do OpenAPI) viram frases claras (409 `idempotency_conflict`, 402 `insufficient_balance`, 409 `terms_required`, `client_not_active` com o motivo, `request_in_progress`, `invalid_url`...). Respostas 5xx só são tratadas como "nada foi cobrado" quando a API mesma diz isso (`unavailable`, `no_price`, `create_failed`, `failed`, `not_confirmed`); página de erro de proxy ou CDN continua contando como "pode ter sido cobrado".
+- `revenda_resumo` mostra os limites (convites por dia, clientes em aberto); `revenda_extrato` avisa se o extrato não fecha com o saldo; `revenda_consumo` avisa que só a recarga de IA é do mês pedido (o resto é a situação de agora); `revenda_vencimentos` lista também números virtuais (sem custo estimado).
+
+### Interno
+- `api.js`: guarda os cabeçalhos da última resposta (`Idempotent-Replayed`, `X-Invites-*`) e `DELETE` aceita query (`?confirm=true`).
+- `diagnoseKey` devolve `resellerV2` e `resellerAgents` (a partir de `limits` e `features.agents`).
+- Testes: `test/v101.mjs` (cobertura das 44 operações do contrato, dinheiro, 202, repetição, 48 códigos de erro, avisos, números, remoto); os testes da 0.9.x e 0.10.0 que chamavam `pausar` sem `confirmar` ou o link de entrada foram atualizados de propósito.
+
+## 0.10.0 — 14/12/2026
+
+Só acréscimos (conferido por `test/compat.mjs` e `test/compat-revenda.mjs` contra a 0.9.2): nenhuma ferramenta, parâmetro ou valor aceito foi removido nem ficou mais exigente. Testes novos em `test/v10.mjs`.
+
+### Revenda: catálogo de serviços, pedidos, marca e link de entrada (API de revenda 3)
+- **9 ferramentas novas**, só para chave de conta de revenda **com o catálogo liberado** (o servidor avisa em `GET /reseller`, campo `features.catalog`; sem isso nenhuma aparece e a conta se comporta como na 0.9.2). De consulta, também para chave só de leitura: `revenda_catalogo`, `revenda_servicos_cliente`, `revenda_pedidos`, `revenda_marca`. De ação: `revenda_salvar_catalogo`, `revenda_definir_servicos_cliente`, `revenda_responder_pedido`, `revenda_alterar_marca` e `revenda_link_de_entrada`. Total para revendedor com catálogo: 28 ferramentas `revenda_*` (13 de consulta).
+- **Nenhuma cobra a carteira.** Mesmo assim as de ação pedem `confirmar: true` (mudam o que o cliente vê, avisam o cliente ou dão acesso à conta dele). Sem `confirmar`, mostram o estado atual e o que mudaria.
+- `revenda_responder_pedido` usa chave de repetição fixa por (pedido, ação, recado): erro de rede ou 5xx é repetido com a mesma chave e a API não responde nem avisa o cliente duas vezes. Aprovar só registra a resposta: a mensagem diz o que falta (`next`: ativar Agentes ou entregar proxy).
+- `revenda_link_de_entrada`: o endereço aparece uma vez, com aviso de segredo, 90 segundos e uso único; **nunca é repetido sozinho** (resposta perdida = o endereço não é recuperável) e não vai para registro nenhum.
+- Nome do cliente e recado de pedido são texto de terceiros: tratados como dado, nunca como instrução (nas descrições, nas respostas e no modelo `pedidos_dos_clientes`).
+- Erro 422 de formato (`validation_error`) mostra o que cada campo reclamou; 404 de catálogo desligado diz que o catálogo não está liberado.
+- Modelo de pedido novo: `pedidos_dos_clientes`. `situacao_da_chave` lista o catálogo entre os produtos liberados.
+- Avisos (webhooks) novos documentados na API: `reseller.request.created|approved|denied`, `reseller.service.updated`, `reseller.platform_access` (a equipe da plataforma abriu "ver como o cliente": só motivo e horário).
+
 ## 0.9.2 — 13/12/2026
 
 Só acréscimos (conferido por `test/compat.mjs`): nenhuma ferramenta, parâmetro ou valor aceito foi removido. Testes novos em `test/v092.mjs`.

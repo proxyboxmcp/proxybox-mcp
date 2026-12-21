@@ -3,7 +3,7 @@
   "name": "br.com.proxybox/proxybox-mcp",
   "title": "ProxyBox",
   "description": "ProxyBox for AI agents: proxies, virtual numbers, SMS and WhatsApp (Brazil and Spain).",
-  "version": "0.9.2",
+  "version": "0.10.1",
   "websiteUrl": "https://proxybox.com.br/docs/usar-proxybox-no-claude-cursor-mcp",
   "repository": {
     "url": "https://github.com/proxyboxmcp/proxybox-mcp",
@@ -30,7 +30,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@proxybox/mcp",
-      "version": "0.9.2",
+      "version": "0.10.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

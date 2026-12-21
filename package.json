@@ -1,7 +1,7 @@
 {
   "name": "@proxybox/mcp",
-  "version": "0.9.2",
-  "description": "Servidor MCP da ProxyBox para agentes de IA (Claude, Cursor, VS Code): proxies brasileiros e espanhóis, Número Virtual, SMS, carteira, instâncias e API de WhatsApp (beta) e, para revendedores, clientes, Agentes de IA e extrato. Também roda como MCP remoto (HTTP).",
+  "version": "0.10.1",
+  "description": "Servidor MCP da ProxyBox para agentes de IA (Claude, Cursor, VS Code): proxies brasileiros e espanhóis, Número Virtual, SMS, carteira, instâncias e API de WhatsApp (beta) e, para revendedores, todas as rotas da API de revenda: clientes, Agentes de IA, renovar e trocar de plano, catálogo de serviços, pedidos, marca, números virtuais, avisos (webhook) e extrato. Também roda como MCP remoto (HTTP).",
   "type": "module",
   "bin": {
     "proxybox-mcp": "dist/index.js"
@@ -53,6 +53,6 @@
   },
   "author": "ProxyBox (https://proxybox.com.br)",
   "scripts": {
-    "test": "node test/v05.mjs && node test/v06.mjs && node test/v07.mjs && node test/v08.mjs && node test/v08b.mjs && node test/v09.mjs && node test/v091.mjs && node test/v092.mjs"
+    "test": "node test/v05.mjs && node test/v06.mjs && node test/v07.mjs && node test/v08.mjs && node test/v08b.mjs && node test/v09.mjs && node test/v091.mjs && node test/v092.mjs && node test/v10.mjs && node test/v101.mjs"
   }
 }
